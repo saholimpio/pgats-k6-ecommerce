@@ -48,7 +48,7 @@ helpers/pensar.js              think time
 helpers/slo.js                 montagem dos thresholds por endpoint e por cenário
 helpers/requests/*.js          uma função por requisição (auth, produtos, carrinho, pedidos)
 fixtures/buscas.json           massa de dados de busca (termo + categoria)
-reports/                       relatório do Web Dashboard, saída do terminal e resumo JSON
+reports/                       relatório do Web Dashboard e saída do terminal
 ```
 
 ## Onde cada conceito foi aplicado
@@ -72,19 +72,19 @@ reports/                       relatório do Web Dashboard, saída do terminal e
 ## Resultado da execução (evidências em `reports/`)
 
 Execução local, API do professor em `localhost:3000` (arquivos: `reports/relatorio-dashboard.html`,
-`reports/saida-terminal.txt`, `reports/resumo.json`).
+`reports/saida-terminal.txt`).
 
 **Modelo fechado (5 VUs, ~7 req/s no total): tudo dentro do SLO.** Todos os endpoints com
-p(95) por volta de 52 ms e 0% de erro.
+p(95) entre 65 e 70 ms e 0% de erro.
 
 **Modelo aberto (até 10 jornadas/s, cerca de 70 req/s): quatro endpoints violam o SLO.**
 
 | Endpoint | p(95) | Erro | SLO |
 |---|---|---|---|
-| `GET /search/products` | 2,01 s | 0% | viola (latência) |
-| `GET /products` | 819 ms | 0% | viola (latência) |
-| `POST /orders` | 70 ms | 88,3% (HTTP 503) | viola (erro) |
-| `GET /orders` | 78 ms | 15,5% (HTTP 503) | viola (erro) |
+| `GET /search/products` | 2,02 s | 0% | viola (latência) |
+| `GET /products` | 833 ms | 0% | viola (latência) |
+| `POST /orders` | 77 ms | 90,2% (HTTP 503) | viola (erro) |
+| `GET /orders` | 91 ms | 18,3% (HTTP 503) | viola (erro) |
 
 Leitura: a degradação depende da **taxa de requisições** que a API recebe. No modelo fechado
 a taxa fica baixa, porque cada usuário espera a resposta antes de agir, e nada falha. No modelo
