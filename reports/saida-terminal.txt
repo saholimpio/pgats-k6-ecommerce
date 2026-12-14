@@ -1,0 +1,288 @@
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+     execution: local
+        script: tests/jornada-compra.test.js
+ web dashboard:
+        output: -
+
+     scenarios: (100.00%) 2 scenarios, 400 max VUs, 3m0s max duration (incl. graceful stop):
+              * modelo_fechado: Up to 5 looping VUs for 40s over 3 stages (gracefulRampDown: 5s, gracefulStop: 30s)
+              * modelo_aberto: Up to 10.00 iterations/s for 1m40s over 7 stages (maxVUs: 100-400, startTime: 50s, gracefulStop: 30s)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  █ THRESHOLDS 
+
+    checks
+    ✗ 'rate>0.95' rate=85.80%
+
+    http_req_duration{scenario:modelo_aberto,endpoint:buscar_produtos}
+    ✗ 'p(95)<400' p(95)=2.01s
+
+    http_req_duration{scenario:modelo_aberto,endpoint:criar_pedido}
+    ✓ 'p(95)<400' p(95)=69.64ms
+
+    http_req_duration{scenario:modelo_aberto,endpoint:listar_pedidos}
+    ✓ 'p(95)<400' p(95)=78.28ms
+
+    http_req_duration{scenario:modelo_aberto,endpoint:listar_produtos}
+    ✗ 'p(95)<400' p(95)=819.05ms
+
+    http_req_duration{scenario:modelo_fechado,endpoint:buscar_produtos}
+    ✓ 'p(95)<400' p(95)=52.08ms
+
+    http_req_duration{scenario:modelo_fechado,endpoint:criar_pedido}
+    ✓ 'p(95)<400' p(95)=52.74ms
+
+    http_req_duration{scenario:modelo_fechado,endpoint:listar_pedidos}
+    ✓ 'p(95)<400' p(95)=51.85ms
+
+    http_req_duration{scenario:modelo_fechado,endpoint:listar_produtos}
+    ✓ 'p(95)<400' p(95)=52.64ms
+
+    http_req_failed{scenario:modelo_aberto,endpoint:buscar_produtos}
+    ✓ 'rate<0.01' rate=0.00%
+
+    http_req_failed{scenario:modelo_aberto,endpoint:criar_pedido}
+    ✗ 'rate<0.01' rate=88.32%
+
+    http_req_failed{scenario:modelo_aberto,endpoint:listar_pedidos}
+    ✗ 'rate<0.01' rate=15.50%
+
+    http_req_failed{scenario:modelo_aberto,endpoint:listar_produtos}
+    ✓ 'rate<0.01' rate=0.00%
+
+    http_req_failed{scenario:modelo_fechado,endpoint:buscar_produtos}
+    ✓ 'rate<0.01' rate=0.00%
+
+    http_req_failed{scenario:modelo_fechado,endpoint:criar_pedido}
+    ✓ 'rate<0.01' rate=0.00%
+
+    http_req_failed{scenario:modelo_fechado,endpoint:listar_pedidos}
+    ✓ 'rate<0.01' rate=0.00%
+
+    http_req_failed{scenario:modelo_fechado,endpoint:listar_produtos}
+    ✓ 'rate<0.01' rate=0.00%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 4200   27.201864/s
+    checks_succeeded...: 85.80% 3604 out of 4200
+    checks_failed......: 14.19% 596 out of 4200
+
+    ✓ listar produtos: status 200
+    ✓ buscar produtos: status 200
+    ✓ cadastro: status 201
+    ✓ login: status 200
+    ✓ carrinho: status 201
+    ✗ criar pedido: status 201
+      ↳  15% — ✓ 93 / ✗ 507
+    ✗ listar pedidos: status 200
+      ↳  85% — ✓ 511 / ✗ 89
+
+    CUSTOM
+    duracao_buscar_produtos..................................: avg=513.86ms min=49.84ms  med=51.74ms  max=2.05s    p(90)=2s       p(95)=2.01s   
+    duracao_criar_pedido.....................................: avg=55.23ms  min=49.93ms  med=51.68ms  max=119.19ms p(90)=66.13ms  p(95)=69.62ms 
+    duracao_listar_pedidos...................................: avg=56.46ms  min=49.77ms  med=51.58ms  max=124.89ms p(90)=67.94ms  p(95)=78.14ms 
+    duracao_listar_produtos..................................: avg=319.12ms min=49.99ms  med=201.43ms max=866.04ms p(90)=810.87ms p(95)=818.86ms
+    falha_criar_pedido.......................................: 84.50% 507 out of 600
+    falha_listar_pedidos.....................................: 14.83% 89 out of 600
+    pedidos_criados..........................................: 93     0.602327/s
+    tamanho_ultima_busca_bytes...............................: 57     min=57          max=1904
+
+    HTTP
+    http_req_duration........................................: avg=142.39ms min=523.67µs med=50.93ms  max=2.05s    p(90)=201.68ms p(95)=807.24ms
+      { expected_response:true }.............................: avg=156.68ms min=523.67µs med=50.48ms  max=2.05s    p(90)=208.13ms p(95)=816.15ms
+      { scenario:modelo_aberto,endpoint:buscar_produtos }....: avg=534.79ms min=49.84ms  med=51.88ms  max=2.05s    p(90)=2.01s    p(95)=2.01s   
+      { scenario:modelo_aberto,endpoint:criar_pedido }.......: avg=55.38ms  min=49.93ms  med=51.68ms  max=119.19ms p(90)=66.25ms  p(95)=69.64ms 
+      { scenario:modelo_aberto,endpoint:listar_pedidos }.....: avg=56.7ms   min=49.77ms  med=51.6ms   max=124.89ms p(90)=68.34ms  p(95)=78.28ms 
+      { scenario:modelo_aberto,endpoint:listar_produtos }....: avg=331.25ms min=49.99ms  med=201.61ms max=866.04ms p(90)=812.23ms p(95)=819.05ms
+      { scenario:modelo_fechado,endpoint:buscar_produtos }...: avg=51.64ms  min=50.16ms  med=51.2ms   max=61.77ms  p(90)=52ms     p(95)=52.08ms 
+      { scenario:modelo_fechado,endpoint:criar_pedido }......: avg=51.88ms  min=50.72ms  med=51.71ms  max=56.41ms  p(90)=52.55ms  p(95)=52.74ms 
+      { scenario:modelo_fechado,endpoint:listar_pedidos }....: avg=51.33ms  min=50.07ms  med=51.38ms  max=52.1ms   p(90)=51.82ms  p(95)=51.85ms 
+      { scenario:modelo_fechado,endpoint:listar_produtos }...: avg=51.39ms  min=50.56ms  med=51.18ms  max=53.59ms  p(90)=52.21ms  p(95)=52.64ms 
+    http_req_failed..........................................: 14.18% 596 out of 4203
+      { scenario:modelo_aberto,endpoint:buscar_produtos }....: 0.00%  0 out of 574
+      { scenario:modelo_aberto,endpoint:criar_pedido }.......: 88.32% 507 out of 574
+      { scenario:modelo_aberto,endpoint:listar_pedidos }.....: 15.50% 89 out of 574
+      { scenario:modelo_aberto,endpoint:listar_produtos }....: 0.00%  0 out of 574
+      { scenario:modelo_fechado,endpoint:buscar_produtos }...: 0.00%  0 out of 26
+      { scenario:modelo_fechado,endpoint:criar_pedido }......: 0.00%  0 out of 26
+      { scenario:modelo_fechado,endpoint:listar_pedidos }....: 0.00%  0 out of 26
+      { scenario:modelo_fechado,endpoint:listar_produtos }...: 0.00%  0 out of 26
+    http_reqs................................................: 4203   27.221294/s
+
+    EXECUTION
+    iteration_duration.......................................: avg=6.96s    min=3.91s    med=6.71s    max=10.6s    p(90)=8.65s    p(95)=9.27s   
+    iterations...............................................: 600    3.885981/s
+    vus......................................................: 1      min=0           max=84  
+    vus_max..................................................: 100    min=100         max=100 
+
+    NETWORK
+    data_received............................................: 2.8 MB 18 kB/s
+    data_sent................................................: 947 kB 6.1 kB/s
+
+
+
+
+time="2026-12-13T12:06:32-03:00" level=error msg="thresholds on metrics 'checks, http_req_duration{scenario:modelo_aberto,endpoint:buscar_produtos}, http_req_duration{scenario:modelo_aberto,endpoint:listar_produtos}, http_req_failed{scenario:modelo_aberto,endpoint:criar_pedido}, http_req_failed{scenario:modelo_aberto,endpoint:listar_pedidos}' have been crossed"
