@@ -1,97 +1,79 @@
-# Desafio de Testes de Performance com k6 — API E-commerce Performance Lab
+# Teste de performance com k6 - API E-commerce Performance Lab
 
-Projeto de teste de performance com **k6** para a API de e-commerce da disciplina
-([tiagotaq/ecommerce_performance_lab_api](https://github.com/tiagotaq/ecommerce_performance_lab_api)).
-O teste simula a jornada de um cliente novo: navega nos produtos, busca, se cadastra,
-faz login, coloca um item no carrinho, cria um pedido e consulta seus pedidos.
+Trabalho de conclusão da disciplina de testes de performance. Usei o k6 para testar a API de e-commerce do professor (https://github.com/tiagotaq/ecommerce_performance_lab_api).
+
+O teste simula um cliente novo: lista e busca produtos, se cadastra, faz login, coloca um item no carrinho, cria um pedido e consulta os pedidos.
 
 ## Como rodar
 
-1. Em outra pasta, baixe e suba a API do professor (Node.js 18+):
-   ```
-   git clone https://github.com/tiagotaq/ecommerce_performance_lab_api
-   cd ecommerce_performance_lab_api
-   npm install
-   npm start
-   ```
-   Ela sobe em `http://localhost:3000` e não precisa de banco de dados.
-2. Instale o k6 ([documentação](https://grafana.com/docs/k6/latest/set-up/install-k6/)).
-3. Na raiz deste projeto:
+1. Baixar e subir a API do professor:
+
+```
+git clone https://github.com/tiagotaq/ecommerce_performance_lab_api
+cd ecommerce_performance_lab_api
+npm install
+npm start
+```
+
+A API fica em http://localhost:3000.
+
+2. Instale o k6 e, dentro desta pasta, rode:
 
 PowerShell:
 ```powershell
 $env:K6_WEB_DASHBOARD="true"; $env:K6_WEB_DASHBOARD_EXPORT="reports/relatorio-dashboard.html"; $env:K6_WEB_DASHBOARD_PERIOD="2s"; k6 run tests/jornada-compra.test.js
 ```
 
-Git Bash / Linux / macOS:
+Git Bash:
 ```bash
 K6_WEB_DASHBOARD=true K6_WEB_DASHBOARD_EXPORT=reports/relatorio-dashboard.html K6_WEB_DASHBOARD_PERIOD=2s k6 run tests/jornada-compra.test.js
 ```
 
-Variáveis de ambiente opcionais (`-e NOME=valor`): `BASE_URL` (padrão `http://localhost:3000`),
-`ADMIN_EMAIL`, `ADMIN_SENHA`, `SLO_LATENCIA_MS` (padrão 400) e `SLO_TAXA_ERRO` (padrão 0.01).
-Exemplo: `k6 run -e BASE_URL=http://localhost:3001 tests/jornada-compra.test.js`.
+Dá para trocar a URL da API com `-e BASE_URL=http://localhost:3001`. As outras variáveis são `ADMIN_EMAIL`, `ADMIN_SENHA`, `SLO_LATENCIA_MS` e `SLO_TAXA_ERRO`.
 
-> A execução leva cerca de 2 min 40 s. Ela termina com código 99 e vários thresholds
-> em vermelho **de propósito**: eles são o SLO (latência p95 < 400 ms e erro < 1%) e mostram
-> quais endpoints da API o violam (veja "Resultado").
+O teste dura uns 2min40s e no final o k6 termina com erro de threshold. Isso é esperado: os thresholds são o SLO (latência p95 abaixo de 400 ms e erro abaixo de 1%) e alguns endpoints não cumprem, como mostro no resultado.
 
-## Estrutura
+## Pastas
 
-```
-tests/jornada-compra.test.js   script principal: cenários, setup, jornada, teardown
-helpers/config.js              variáveis de ambiente, SLO e cabeçalhos
-helpers/dados.js               geração de dados únicos
-helpers/massa.js               leitura da massa de dados (SharedArray)
-helpers/metricas.js            métricas customizadas
-helpers/pensar.js              think time
-helpers/slo.js                 montagem dos thresholds por endpoint e por cenário
-helpers/requests/*.js          uma função por requisição (auth, produtos, carrinho, pedidos)
-fixtures/buscas.json           massa de dados de busca (termo + categoria)
-reports/                       relatório do Web Dashboard e saída do terminal
-```
+- `tests/jornada-compra.test.js`: o teste (cenários, setup, jornada e teardown)
+- `helpers/`: configuração, dados únicos, massa de dados, métricas, think time e thresholds
+- `helpers/requests/`: uma função para cada requisição (auth, produtos, carrinho, pedidos)
+- `fixtures/buscas.json`: massa de dados das buscas
+- `reports/`: relatório do dashboard e saída do terminal
 
-## Onde cada conceito foi aplicado
+## Onde apliquei cada conceito
 
-| Conceito | Onde |
+| Conceito | Onde está |
 |---|---|
-| Rampup e rampdown (stages) | `tests/jornada-compra.test.js`: `stages` do `modelo_fechado` (linhas 20-30, 10 s subindo para 5 VUs, 20 s no patamar, 10 s descendo a 0) e do `modelo_aberto` (linhas 32-48, rampup de 1 para 3 it/s e rampdown final para 0) |
-| Think time (sleep) | `helpers/pensar.js` (`sleep` com tempo aleatório entre 0,5 s e 1,5 s), chamado depois de cada etapa da jornada em `tests/jornada-compra.test.js` (linhas 83, 89, 101, 107, 114, 120) |
-| Checks | `tests/jornada-compra.test.js`, um `check` de status por requisição (linhas 82, 88, 94, 98, 105, 110, 117); o threshold global `checks` está em `helpers/slo.js` (linha 9) |
-| Thresholds | `helpers/slo.js`: p(95) < 400 ms e taxa de erro < 1% para cada um dos 4 endpoints em cada cenário (linhas 8-18); aplicados em `options.thresholds` (`tests/jornada-compra.test.js`, linha 50) |
-| Geração dinâmica de dados únicos | `helpers/dados.js`: e-mail e nome do cliente usam `exec.vu.idInTest` + `exec.vu.iterationInInstance` + `Date.now()` (linhas 5-17); usado no cadastro (`tests/jornada-compra.test.js`, linha 92) |
-| Reaproveitamento de dados de outra request | o token devolvido pelo `POST /auth/login` (`tests/jornada-compra.test.js`, linha 100) é enviado no cabeçalho `Authorization` do carrinho e dos pedidos (`helpers/config.js`, `cabecalhoAutenticado`, linhas 16-18); o `id` do produto criado no `setup` é reaproveitado no carrinho (linha 104) |
-| Variáveis de ambiente | `helpers/config.js` (linhas 3-12): `__ENV.BASE_URL`, `ADMIN_EMAIL`, `ADMIN_SENHA`, `SLO_*`, todas com valor padrão |
-| Massa de dados externa com SharedArray | `helpers/massa.js` (linhas 5-7) lê `fixtures/buscas.json`; cada jornada sorteia um registro com `buscaAleatoria()` (`tests/jornada-compra.test.js`, linha 77) |
-| Função setup | `tests/jornada-compra.test.js`, `setup()` (linhas 55-73): faz login do admin e cria um produto com estoque de 1.000.000, para os pedidos não falharem por estoque; o `teardown()` (linhas 124-126) remove esse produto |
-| Métricas customizadas | `helpers/metricas.js`: Trend (`duracao_*`), Counter (`pedidos_criados`), Rate (`falha_criar_pedido`, `falha_listar_pedidos`) e Gauge (`tamanho_ultima_busca_bytes`); alimentadas em `tests/jornada-compra.test.js` (linhas 81, 86-87, 111-113, 118-119) |
-| Modelo fechado (usuários virtuais) | cenário `modelo_fechado`, executor `ramping-vus` (`tests/jornada-compra.test.js`, linhas 20-30) |
-| Modelo aberto (throughput) | cenário `modelo_aberto`, executor `ramping-arrival-rate`, com `preAllocatedVUs` e `maxVUs` (`tests/jornada-compra.test.js`, linhas 32-48); começa em `startTime: '50s'`, depois do fechado |
-| Modularização | `helpers/` e `helpers/requests/`: cada requisição é uma função própria (por exemplo `criarPedido` em `helpers/requests/pedidos.js`), e o script principal só orquestra a jornada |
+| Rampup e rampdown | `tests/jornada-compra.test.js`, stages do `modelo_fechado` (linhas 20 a 30) e do `modelo_aberto` (linhas 32 a 48) |
+| Think time | `helpers/pensar.js` (sleep de 0,5 a 1,5 s), chamado no teste depois de cada etapa (linhas 83, 89, 101, 107, 114 e 120) |
+| Checks | `tests/jornada-compra.test.js`, um check de status em cada requisição (linhas 82, 88, 94, 98, 105, 110 e 117) |
+| Thresholds | `helpers/slo.js` monta p(95) < 400 ms e erro < 1% para cada endpoint em cada cenário (linhas 8 a 18). São usados em `options.thresholds` (linha 50 do teste) |
+| Dados únicos | `helpers/dados.js` (linhas 5 a 17): o e-mail do cliente usa o id da VU, o número da iteração e `Date.now()`. É usado no cadastro, linha 92 do teste |
+| Reaproveitar dados de outra request | O token que vem do login (linha 100 do teste) é usado no carrinho e nos pedidos, no header `Authorization` (`helpers/config.js`, linhas 16 a 18). O id do produto criado no setup também é usado no carrinho (linha 104) |
+| Variáveis de ambiente | `helpers/config.js`, linhas 3 a 12, todas com valor padrão |
+| Massa de dados com SharedArray | `helpers/massa.js` (linhas 5 a 7) lê o `fixtures/buscas.json`. O teste sorteia um item em cada iteração (linha 77) |
+| Função setup | `setup()` nas linhas 55 a 73 do teste: faz login do admin e cria um produto com estoque grande, para o pedido não falhar por falta de estoque. O `teardown()` (linhas 124 a 126) apaga esse produto |
+| Métricas customizadas | `helpers/metricas.js`: Trend (`duracao_*`), Counter (`pedidos_criados`), Rate (`falha_criar_pedido` e `falha_listar_pedidos`) e Gauge (`tamanho_ultima_busca_bytes`). São alimentadas no teste nas linhas 81, 86 e 87, 111 a 113 e 118 e 119 |
+| Modelo fechado | cenário `modelo_fechado` com executor `ramping-vus` (linhas 20 a 30 do teste) |
+| Modelo aberto | cenário `modelo_aberto` com executor `ramping-arrival-rate` (linhas 32 a 48 do teste). Começa aos 50 s, depois que o fechado termina |
+| Modularização | as requisições ficam em `helpers/requests/` (por exemplo `criarPedido` em `pedidos.js`) e o teste só chama as funções |
 
-## Resultado da execução (evidências em `reports/`)
+## Resultado
 
-Execução local, API do professor em `localhost:3000` (arquivos: `reports/relatorio-dashboard.html`,
-`reports/saida-terminal.txt`).
+O relatório do dashboard e a saída do terminal da minha execução estão em `reports/`.
 
-**Modelo fechado (5 VUs, ~7 req/s no total): tudo dentro do SLO.** Todos os endpoints com
-p(95) entre 65 e 70 ms e 0% de erro.
+No modelo fechado (5 VUs, uns 7 requests por segundo) todos os endpoints ficaram dentro do SLO, com p(95) entre 65 e 70 ms e 0% de erro.
 
-**Modelo aberto (até 10 jornadas/s, cerca de 70 req/s): quatro endpoints violam o SLO.**
+No modelo aberto (até 10 jornadas por segundo, uns 70 requests por segundo) quatro endpoints passaram do limite:
 
-| Endpoint | p(95) | Erro | SLO |
+| Endpoint | p(95) | Erro | O que violou |
 |---|---|---|---|
-| `GET /search/products` | 2,02 s | 0% | viola (latência) |
-| `GET /products` | 833 ms | 0% | viola (latência) |
-| `POST /orders` | 77 ms | 90,2% (HTTP 503) | viola (erro) |
-| `GET /orders` | 91 ms | 18,3% (HTTP 503) | viola (erro) |
+| `GET /search/products` | 2,02 s | 0% | latência |
+| `GET /products` | 833 ms | 0% | latência |
+| `POST /orders` | 77 ms | 90,2% (HTTP 503) | erro |
+| `GET /orders` | 91 ms | 18,3% (HTTP 503) | erro |
 
-Leitura: a degradação depende da **taxa de requisições** que a API recebe. No modelo fechado
-a taxa fica baixa, porque cada usuário espera a resposta antes de agir, e nada falha. No modelo
-aberto a chegada de jornadas não depende da resposta, e a taxa passa dos limites em que a API
-passa a ficar lenta ou a responder 503. A causa foi confirmada lendo `src/utils/performance.js`
-da API (perfis `gradual-latency`, `abrupt-latency`, `abrupt-errors` e `gradual-errors`).
+No modelo fechado nada falhou porque cada usuário espera a resposta antes de fazer a próxima ação, então a quantidade de requests por segundo fica baixa. No aberto as jornadas chegam num ritmo fixo, mesmo com a API lenta, e a quantidade de requests passa dos limites em que a API foi feita para ficar lenta ou devolver 503. Conferi isso lendo o arquivo `src/utils/performance.js` da API.
 
-Observações: `POST /orders` e `GET /orders` falham rápido (o 503 vem em ~50 ms), por isso a
-latência deles parece boa e o problema aparece na taxa de erro. A última execução usou
-`preAllocatedVUs: 100` e não teve iterações descartadas.
+O `POST /orders` e o `GET /orders` mostram latência boa porque o 503 volta rápido (uns 50 ms). O problema deles aparece na taxa de erro.
